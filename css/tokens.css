@@ -1,0 +1,18 @@
+/* Design tokens from PRD section 4.5. light-dark(light value, dark value). */
+:root {
+  color-scheme: light dark;
+  --color-bg-base: light-dark(oklch(98% 0.003 150), oklch(14% 0.005 150));
+  --color-bg-elevated: light-dark(oklch(94% 0.004 150), oklch(20% 0.006 150));
+  --color-text-base: light-dark(oklch(18% 0.01 150), oklch(97% 0 0));
+  --color-text-subdued: light-dark(oklch(42% 0.01 150), oklch(72% 0.01 150));
+  --color-accent: light-dark(oklch(52% 0.16 150), oklch(72% 0.19 150));
+  --color-warning: light-dark(oklch(58% 0.15 70), oklch(80% 0.16 80));
+  --color-negative: light-dark(oklch(52% 0.2 25), oklch(65% 0.2 25));
+  /* Not in the PRD table: text drawn on top of the accent colour. */
+  --color-on-accent: light-dark(oklch(98% 0.003 150), oklch(14% 0.005 150));
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --radius-s: 4px; --radius-m: 8px; --radius-pill: 999px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
