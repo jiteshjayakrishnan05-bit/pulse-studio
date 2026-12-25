@@ -1,0 +1,65 @@
+@layer reset, tokens, base, layout, components, utilities, overrides;
+@import url("tokens.css") layer(tokens);
+@import url("layout.css") layer(layout);
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, p { margin: 0; }
+}
+
+@layer base {
+  body {
+    background: var(--color-bg-base);
+    color: var(--color-text-base);
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  h1 { font-size: 1.25rem; }
+  h2 { font-size: 1rem; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@layer components {
+  button, input {
+    min-block-size: 32px;
+    min-inline-size: 32px;
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--color-text-subdued);
+    border-radius: var(--radius-s);
+    background: var(--color-bg-base);
+    color: inherit;
+    font: inherit;
+  }
+  button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }
+  .hint, .storage, label { color: var(--color-text-subdued); }
+  .deck, .strip, .visualiser, aside, dialog {
+    padding: var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-base);
+  }
+  dialog {
+    border: 1px solid var(--color-text-subdued);
+    & form { margin-block-start: var(--space-4); }
+    &::backdrop { background: oklch(0% 0 0 / 0.6); }
+  }
+  .deck { container-type: inline-size; }
+  /* Fixed heights reserve space now, so later content causes no layout shift. */
+  .waveform { block-size: 96px; border: 1px dashed var(--color-text-subdued); }
+  @container (width < 420px) { .waveform { block-size: 64px; } }
+  canvas { display: block; inline-size: 100%; block-size: 120px; }
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-base);
+    translate: 0 -200%;
+    &:focus { translate: 0; }
+  }
+}
+
+@layer utilities {
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

@@ -6,12 +6,83 @@
   <!-- Content Security Policy from PRD section 5.4. It must come before any script, and GitHub Pages cannot send headers, so it lives in a meta tag. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; media-src 'self' blob:">
   <title>Pulse Studio</title>
+  <link rel="stylesheet" href="css/main.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#mixer">Skip to mixer</a>
+  <header class="top-bar">
     <h1>Pulse Studio</h1>
-    <p>Project setup is complete. The mixer shell is built in the next deliveries.</p>
+    <nav aria-label="Presets and sessions">
+      <button type="button" data-opens="dlg-presets">Presets</button>
+      <button type="button" data-opens="dlg-history">Sessions</button>
+      <button type="button" data-opens="dlg-settings">Settings</button>
+      <button type="button" data-opens="dlg-shortcuts" aria-label="Keyboard shortcuts">?</button>
+      <button type="button" id="theme-toggle" aria-pressed="false">Dark theme</button>
+    </nav>
+    <p class="storage">Storage: not measured yet</p>
+  </header>
+
+  <main id="mixer" tabindex="-1">
+    <section class="deck" aria-labelledby="deck-a-title">
+      <h2 id="deck-a-title">Deck A</h2>
+      <p>No track loaded</p>
+      <div class="waveform" role="img" aria-label="Deck A waveform, empty"></div>
+      <p class="hint">Transport, EQ and gain controls arrive in later deliveries.</p>
+    </section>
+    <section class="deck" aria-labelledby="deck-b-title">
+      <h2 id="deck-b-title">Deck B</h2>
+      <p>No track loaded</p>
+      <div class="waveform" role="img" aria-label="Deck B waveform, empty"></div>
+      <p class="hint">Transport, EQ and gain controls arrive in later deliveries.</p>
+    </section>
+    <section class="strip" aria-labelledby="mixer-title">
+      <h2 id="mixer-title">Mixer</h2>
+      <p class="hint">Crossfader, master volume and peak meter go here.</p>
+    </section>
+    <section class="visualiser" aria-labelledby="spectrum-title">
+      <h2 id="spectrum-title">Spectrum</h2>
+      <canvas width="640" height="120" role="img" aria-label="Frequency spectrum, silent"></canvas>
+    </section>
   </main>
+
+  <aside aria-labelledby="prompt-title">
+    <h2 id="prompt-title">Vibe prompt</h2>
+    <label for="prompt">Describe the mix you want</label>
+    <input id="prompt" type="text" autocomplete="off" disabled>
+    <p class="hint">Prompting is not built yet.</p>
+  </aside>
+
+  <footer>
+    <p>AI mode: not checked yet. Nothing is saved yet.</p>
+    <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+    <div id="errors" role="alert" aria-live="assertive"></div>
+  </footer>
+
+  <dialog id="dlg-presets" aria-labelledby="dlg-presets-title">
+    <h2 id="dlg-presets-title">Presets</h2>
+    <p>No presets yet.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="dlg-history" aria-labelledby="dlg-history-title">
+    <h2 id="dlg-history-title">Session history</h2>
+    <p>No sessions yet.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="dlg-settings" aria-labelledby="dlg-settings-title">
+    <h2 id="dlg-settings-title">Settings</h2>
+    <p>No settings yet.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="dlg-shortcuts" aria-labelledby="dlg-shortcuts-title">
+    <h2 id="dlg-shortcuts-title">Keyboard shortcuts</h2>
+    <p>Press ? to open this list and Esc to close it. More shortcuts arrive with the controls.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
+    <h2 id="dlg-delete-title">Delete this item?</h2>
+    <p>This cannot be undone.</p>
+    <form method="dialog"><button value="cancel">Cancel</button> <button value="delete">Delete</button></form>
+  </dialog>
 </body>
 </html>
