@@ -1,4 +1,8 @@
-// Entry point. Later deliveries bootstrap the store, the audio engine and the components from here.
+// Entry point: creates the store and connects the components to it.
+import { createStore } from "./store/store.js";
+import "./components/eq-knob.js";
+import "./components/x-fader.js";
+
 const root = document.documentElement;
 const toggle = document.querySelector("#theme-toggle");
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
@@ -36,6 +40,55 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   openDialog(document.querySelector("#dlg-shortcuts"));
 });
+
+const store = createStore();
+const announcer = document.querySelector("#announcer");
+const undoButton = document.querySelector("#undo");
+const redoButton = document.querySelector("#redo");
+let announceTimer;
+
+/** At most one announcement per 300 ms of activity. */
+function announce(text) {
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { announcer.textContent = text; }, 300);
+}
+// aria-disabled, not disabled, so a focused button does not lose focus.
+function syncHistory() {
+  undoButton.setAttribute("aria-disabled", String(!store.canUndo()));
+  redoButton.setAttribute("aria-disabled", String(!store.canRedo()));
+}
+
+function bind(element, path, toAction) {
+  element.value = path.split(".").reduce((node, key) => node[key], store.state);
+  store.subscribe(path, (value) => { element.value = value; });
+  element.addEventListener("gesture-start", () => store.begin());
+  element.addEventListener("gesture-end", () => { store.commit(); syncHistory(); });
+  element.addEventListener("value-input", ({ detail }) => {
+    store.dispatch(toAction(detail));
+    announce(`${element.getAttribute("label")}, ${element.format(detail)}`);
+    syncHistory();
+  });
+}
+for (const knob of document.querySelectorAll("eq-knob")) {
+  const { deck, band } = knob.dataset;
+  bind(knob, `decks.${deck}.eq.${band}`, (gainDb) => ({ type: "SET_EQ", deck, band, gainDb }));
+}
+bind(document.querySelector("x-fader"), "crossfader", (value) => ({ type: "SET_CROSSFADER", value }));
+
+function step(direction) {
+  const label = store[direction]();
+  if (label) announce(`${direction === "undo" ? "Undid" : "Redid"} ${label}`);
+  syncHistory();
+}
+undoButton.addEventListener("click", () => step("undo"));
+redoButton.addEventListener("click", () => step("redo"));
+document.addEventListener("keydown", (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
+  if (event.target.closest("input, textarea") || document.querySelector("dialog[open]")) return;
+  event.preventDefault();
+  step(event.shiftKey ? "redo" : "undo");
+});
+syncHistory();
 
 // Lets automated browser tests wait until the page's scripts have run, instead of guessing with timeouts.
 root.dataset.appReady = "true";
