@@ -69,3 +69,12 @@
   @container (width < 420px) { .knobs { flex-direction: column; } }
   button[aria-disabled="true"] { color: var(--color-text-subdued); border-style: dashed; }
 }
+
+@layer components {
+  deck-panel { display: grid; gap: var(--space-2); }
+  .transport { display: flex; align-items: center; gap: var(--space-2); }
+  input[type="file"] { inline-size: 100%; }
+  input[type="range"] { padding: 0; border: 0; inline-size: 100%; accent-color: var(--color-accent); }
+  button:disabled { color: var(--color-text-subdued); border-style: dashed; }
+  .error { color: var(--color-negative); }
+}

@@ -28,25 +28,45 @@
   <main id="mixer" tabindex="-1">
     <section class="deck" aria-labelledby="deck-a-title">
       <h2 id="deck-a-title">Deck A</h2>
-      <p>No track loaded</p>
+      <deck-panel deck="A">
+        <p data-part="track">No track loaded</p>
+        <label>Load a file into Deck A, or drop one here <input data-part="file" type="file" accept=".wav,.mp3,.flac,.ogg,.m4a"></label>
+        <p class="transport">
+          <button type="button" data-part="play" disabled>Play</button>
+          <button type="button" data-part="cue" disabled>Cue</button>
+          <span data-part="time">0:00 / 0:00</span>
+        </p>
+        <input data-part="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Deck A position" disabled>
+        <p class="error" data-part="error" role="alert"></p>
+      </deck-panel>
       <div class="waveform" role="img" aria-label="Deck A waveform, empty"></div>
       <div class="knobs">
         <eq-knob data-deck="A" data-band="low" caption="Low" label="Deck A low EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="A" data-band="mid" caption="Mid" label="Deck A mid EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="A" data-band="high" caption="High" label="Deck A high EQ" min="-12" max="12"></eq-knob>
       </div>
-      <p class="hint">Transport and gain arrive later. The knobs do not change sound yet.</p>
+      <p class="hint">Gain and waveform arrive later.</p>
     </section>
     <section class="deck" aria-labelledby="deck-b-title">
       <h2 id="deck-b-title">Deck B</h2>
-      <p>No track loaded</p>
+      <deck-panel deck="B">
+        <p data-part="track">No track loaded</p>
+        <label>Load a file into Deck B, or drop one here <input data-part="file" type="file" accept=".wav,.mp3,.flac,.ogg,.m4a"></label>
+        <p class="transport">
+          <button type="button" data-part="play" disabled>Play</button>
+          <button type="button" data-part="cue" disabled>Cue</button>
+          <span data-part="time">0:00 / 0:00</span>
+        </p>
+        <input data-part="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Deck B position" disabled>
+        <p class="error" data-part="error" role="alert"></p>
+      </deck-panel>
       <div class="waveform" role="img" aria-label="Deck B waveform, empty"></div>
       <div class="knobs">
         <eq-knob data-deck="B" data-band="low" caption="Low" label="Deck B low EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="B" data-band="mid" caption="Mid" label="Deck B mid EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="B" data-band="high" caption="High" label="Deck B high EQ" min="-12" max="12"></eq-knob>
       </div>
-      <p class="hint">Transport and gain arrive later. The knobs do not change sound yet.</p>
+      <p class="hint">Gain and waveform arrive later.</p>
     </section>
     <section class="strip" aria-labelledby="mixer-title">
       <h2 id="mixer-title">Mixer</h2>
@@ -89,7 +109,7 @@
   </dialog>
   <dialog id="dlg-shortcuts" aria-labelledby="dlg-shortcuts-title">
     <h2 id="dlg-shortcuts-title">Keyboard shortcuts</h2>
-    <p>Press ? to open this list and Esc to close it. On a slider, arrows move by 1, Shift with arrows by 10, Home and End jump to the limits, and Enter resets. Ctrl+Z undoes and Ctrl+Shift+Z redoes.</p>
+    <p>Press ? to open this list and Esc to close it. On a slider, arrows move by 1, Shift with arrows by 10, Home and End jump to the limits, and Enter resets. Space plays or pauses the deck you are using. Q and W cue Deck A and B: while playing, cue returns to the cue point; while paused, it sets it. Ctrl+Z undoes and Ctrl+Shift+Z redoes.</p>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
