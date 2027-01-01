@@ -95,6 +95,7 @@ export function createStore(initial = createInitialState(), { historyLimit = 100
     commit,
     undo() { commit(); return replay(history.undo(), "inverse"); },
     redo() { commit(); return replay(history.redo(), "patches"); },
+    clearHistory: history.clear,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
     subscribe(path, fn) {

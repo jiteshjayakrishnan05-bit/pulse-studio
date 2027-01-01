@@ -5,6 +5,8 @@ import "./components/x-fader.js";
 import "./components/deck-panel.js";
 import "./components/waveform-view.js";
 import "./components/spectrum-view.js";
+import "./components/saved-list.js";
+import { createLibrary } from "./storage/library.js";
 import { createEngine } from "./audio/engine.js";
 import { MAX_SECONDS, UNREADABLE, rejectReason } from "./audio/file-rules.js";
 
@@ -160,6 +162,8 @@ async function loadTrack(id, file) {
   try {
     if ((await readDuration(file)) > MAX_SECONDS) return panel.showError("This track is over 20 minutes. Choose a shorter one.");
     const data = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", data); // before decoding, which empties the buffer
+    const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
     if (ticket !== loads[id]) return; // a newer file was chosen meanwhile
     const buffer = await engine.decode(data);
     if (ticket !== loads[id]) return;
@@ -169,6 +173,7 @@ async function loadTrack(id, file) {
     const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i).slice());
     peaksWorker.postMessage({ id: { deck: id, ticket }, channels, sampleRate: buffer.sampleRate }, channels.map((c) => c.buffer));
     panel.setTrack(file.name, deck.duration);
+    library.trackLoaded(id, { hash, name: file.name }, file);
     refresh();
     announce(`${file.name} loaded on Deck ${id}`);
   } catch {
@@ -205,6 +210,34 @@ document.addEventListener("keydown", (event) => {
     transport(activeDeck, "play");
   }
 });
+
+// Saving: presets, sessions, autosave and audio files.
+const library = createLibrary({
+  store,
+  loadTrack,
+  announce,
+  onHistory: syncHistory,
+  showError: (id, message) => panels[id].showError(message),
+});
+const confirmDelete = document.querySelector("#dlg-delete");
+for (const list of document.querySelectorAll("saved-list")) {
+  const { kind } = list.dataset;
+  const redraw = async () => list.show(await library.list(kind));
+  list.addEventListener("saved:save", async (event) => { await library.save(kind, event.detail); await redraw(); });
+  list.addEventListener("saved:load", async (event) => { list.closest("dialog").close(); await library.load(kind, event.detail); });
+  list.addEventListener("saved:delete", (event) => {
+    confirmDelete.returnValue = ""; // Esc must not repeat an earlier "delete"
+    confirmDelete.addEventListener("close", async () => {
+      if (confirmDelete.returnValue === "delete") await library.delete(kind, event.detail.id);
+      await redraw();
+      list.querySelector("input").focus();
+    }, { once: true });
+    confirmDelete.showModal();
+  });
+  document.querySelector(`[data-opens="dlg-${kind === "presets" ? "presets" : "history"}"]`).addEventListener("click", redraw);
+}
+toggle.addEventListener("click", () => setTimeout(() => library.saveTheme(root.dataset.theme), 300));
+library.start().then(syncToggle);
 
 // Lets automated browser tests wait until the page's scripts have run, instead of guessing with timeouts.
 root.dataset.appReady = "true";

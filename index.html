@@ -92,19 +92,33 @@
   </aside>
 
   <footer>
-    <p>AI mode: not checked yet. Nothing is saved yet.</p>
+    <p>AI mode: not checked yet. Your mix and tracks are saved on this device.</p>
     <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
     <div id="errors" role="alert" aria-live="assertive"></div>
   </footer>
 
   <dialog id="dlg-presets" aria-labelledby="dlg-presets-title">
     <h2 id="dlg-presets-title">Presets</h2>
-    <p>No presets yet.</p>
+    <saved-list data-kind="presets">
+      <form>
+        <label>Name <input name="title" type="text" maxlength="60" required autocomplete="off"></label>
+        <button type="submit">Save current</button>
+      </form>
+      <p data-part="empty">No presets yet.</p>
+      <ul></ul>
+    </saved-list>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <dialog id="dlg-history" aria-labelledby="dlg-history-title">
     <h2 id="dlg-history-title">Session history</h2>
-    <p>No sessions yet.</p>
+    <saved-list data-kind="sessions">
+      <form>
+        <label>Name <input name="title" type="text" maxlength="60" required autocomplete="off"></label>
+        <button type="submit">Save current</button>
+      </form>
+      <p data-part="empty">No sessions yet.</p>
+      <ul></ul>
+    </saved-list>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <dialog id="dlg-settings" aria-labelledby="dlg-settings-title">

@@ -77,7 +77,7 @@ export class Deck {
     const wasPlaying = this.playing;
     this.#stop();
     this.#offset = clamp(seconds, 0, this.duration);
-    if (wasPlaying) this.play();
+    if (wasPlaying && this.#offset < this.duration) this.play(); // seeking to the end stops there
   }
 
   /** Playing: jump back to the cue point and stop. Paused: set the cue point here. */
