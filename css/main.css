@@ -87,3 +87,8 @@
   meter { inline-size: 200px; }
   .knobs { flex-wrap: wrap; }
 }
+
+@layer components {
+  dialog { min-inline-size: 320px; }
+  saved-list ul { padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+}

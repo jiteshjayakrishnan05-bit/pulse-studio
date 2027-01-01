@@ -25,6 +25,7 @@ export function createHistory(limit) {
       if (entry) past.push(entry);
       return entry;
     },
+    clear() { past.length = 0; future = []; },
     canUndo: () => past.length > 0,
     canRedo: () => future.length > 0,
   };

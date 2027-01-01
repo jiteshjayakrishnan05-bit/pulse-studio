@@ -63,3 +63,9 @@ test("files are rejected before decoding", () => {
   assert.match(rejectReason({ name: "a.wav", size: MAX_BYTES + 1 }), /200 MB/);
 });
 test("time is shown as minutes and seconds", () => assert.equal(formatTime(65.9), "1:05"));
+test("seeking to the end while playing stops there", () => {
+  const { deck } = loaded();
+  deck.play(); deck.seek(60);
+  assert.equal(deck.playing, false);
+  assert.equal(deck.position, 60);
+});
