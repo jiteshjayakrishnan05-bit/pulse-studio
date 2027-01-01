@@ -78,3 +78,12 @@
   button:disabled { color: var(--color-text-subdued); border-style: dashed; }
   .error { color: var(--color-negative); }
 }
+
+@layer components {
+  .deck .waveform { display: block; cursor: pointer; color: var(--color-accent); border: 1px solid var(--color-text-base); }
+  .waveform canvas { block-size: 100%; }
+  spectrum-view { display: block; color: var(--color-accent); }
+  .master { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+  meter { inline-size: 200px; }
+  .knobs { flex-wrap: wrap; }
+}

@@ -3,6 +3,8 @@ import { createStore } from "./store/store.js";
 import "./components/eq-knob.js";
 import "./components/x-fader.js";
 import "./components/deck-panel.js";
+import "./components/waveform-view.js";
+import "./components/spectrum-view.js";
 import { createEngine } from "./audio/engine.js";
 import { MAX_SECONDS, UNREADABLE, rejectReason } from "./audio/file-rules.js";
 
@@ -72,9 +74,11 @@ function bind(element, path, toAction) {
     syncHistory();
   });
 }
-for (const knob of document.querySelectorAll("eq-knob")) {
+bind(document.querySelector("#master"), "masterDb", (gainDb) => ({ type: "SET_MASTER", gainDb }));
+for (const knob of document.querySelectorAll("eq-knob[data-deck]")) {
   const { deck, band } = knob.dataset;
-  bind(knob, `decks.${deck}.eq.${band}`, (gainDb) => ({ type: "SET_EQ", deck, band, gainDb }));
+  if (band === "gain") bind(knob, `decks.${deck}.gainDb`, (gainDb) => ({ type: "SET_GAIN", deck, gainDb }));
+  else bind(knob, `decks.${deck}.eq.${band}`, (gainDb) => ({ type: "SET_EQ", deck, band, gainDb }));
 }
 bind(document.querySelector("x-fader"), "crossfader", (value) => ({ type: "SET_CROSSFADER", value }));
 
@@ -94,7 +98,25 @@ document.addEventListener("keydown", (event) => {
 syncHistory();
 
 // Audio: the engine follows the store; deck panels only send requests.
-const engine = createEngine();
+const peakMeter = document.querySelector("#peak");
+const peakText = document.querySelector("#peak-text");
+const engine = createEngine({
+  onPeak(peak) {
+    const db = peak > 0 ? Math.max(-60, 20 * Math.log10(peak)) : -60;
+    peakMeter.value = db;
+    const text = db <= -60 ? "silent" : peak >= 0.99 ? "clipping" : `${Math.round(db)} dB`;
+    if (peakText.textContent !== text) peakText.textContent = text;
+  },
+});
+const spectrum = document.querySelector("spectrum-view");
+const waves = Object.fromEntries([...document.querySelectorAll("waveform-view")].map((w) => [w.dataset.deck, w]));
+const peaksWorker = new Worker(new URL("./workers/decode.worker.js", import.meta.url), { type: "module" });
+peaksWorker.onmessage = ({ data: { id, peaks } }) => {
+  if (id.ticket !== loads[id.deck]) return; // belongs to a file that was replaced
+  waves[id.deck].peaks = peaks;
+  refresh();
+};
+toggle.addEventListener("click", () => setTimeout(refresh, 300)); // canvases need repainting after a theme change
 const panels = Object.fromEntries([...document.querySelectorAll("deck-panel")].map((p) => [p.getAttribute("deck"), p]));
 const loads = { A: 0, B: 0 };
 let activeDeck = "A";
@@ -109,8 +131,10 @@ function refresh() {
     const deck = engine.deck(id);
     if (!deck?.buffer) continue;
     panel.update(deck);
+    waves[id].update(deck);
     playing ||= deck.playing;
   }
+  spectrum.draw(playing ? engine.analyser() : null);
   if (playing) frame = requestAnimationFrame(refresh);
 }
 
@@ -141,6 +165,9 @@ async function loadTrack(id, file) {
     if (ticket !== loads[id]) return;
     const deck = engine.load(id, buffer, store.state);
     deck.onended = refresh;
+    waves[id].peaks = null;
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i).slice());
+    peaksWorker.postMessage({ id: { deck: id, ticket }, channels, sampleRate: buffer.sampleRate }, channels.map((c) => c.buffer));
     panel.setTrack(file.name, deck.duration);
     refresh();
     announce(`${file.name} loaded on Deck ${id}`);
@@ -165,6 +192,7 @@ for (const [id, panel] of Object.entries(panels)) {
   panel.addEventListener("deck:play", () => transport(id, "play"));
   panel.addEventListener("deck:cue", () => transport(id, "cue"));
   panel.addEventListener("deck:seek", (event) => transport(id, "seek", event.detail));
+  waves[id].addEventListener("wave:seek", (event) => transport(id, "seek", event.detail));
   panel.closest(".deck").addEventListener("focusin", () => { activeDeck = id; });
 }
 document.addEventListener("keydown", (event) => {
