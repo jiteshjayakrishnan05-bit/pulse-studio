@@ -39,13 +39,14 @@
         <input data-part="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Deck A position" disabled>
         <p class="error" data-part="error" role="alert"></p>
       </deck-panel>
-      <div class="waveform" role="img" aria-label="Deck A waveform, empty"></div>
+      <waveform-view class="waveform" data-deck="A" role="slider" tabindex="0" aria-label="Deck A waveform" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="No track loaded"><canvas></canvas></waveform-view>
       <div class="knobs">
+        <eq-knob data-deck="A" data-band="gain" caption="Gain" label="Deck A gain" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="A" data-band="low" caption="Low" label="Deck A low EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="A" data-band="mid" caption="Mid" label="Deck A mid EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="A" data-band="high" caption="High" label="Deck A high EQ" min="-12" max="12"></eq-knob>
       </div>
-      <p class="hint">Gain and waveform arrive later.</p>
+      <p class="hint">Click the waveform, or focus it and use the arrow keys, to seek.</p>
     </section>
     <section class="deck" aria-labelledby="deck-b-title">
       <h2 id="deck-b-title">Deck B</h2>
@@ -60,22 +61,26 @@
         <input data-part="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Deck B position" disabled>
         <p class="error" data-part="error" role="alert"></p>
       </deck-panel>
-      <div class="waveform" role="img" aria-label="Deck B waveform, empty"></div>
+      <waveform-view class="waveform" data-deck="B" role="slider" tabindex="0" aria-label="Deck B waveform" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="No track loaded"><canvas></canvas></waveform-view>
       <div class="knobs">
+        <eq-knob data-deck="B" data-band="gain" caption="Gain" label="Deck B gain" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="B" data-band="low" caption="Low" label="Deck B low EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="B" data-band="mid" caption="Mid" label="Deck B mid EQ" min="-12" max="12"></eq-knob>
         <eq-knob data-deck="B" data-band="high" caption="High" label="Deck B high EQ" min="-12" max="12"></eq-knob>
       </div>
-      <p class="hint">Gain and waveform arrive later.</p>
+      <p class="hint">Click the waveform, or focus it and use the arrow keys, to seek.</p>
     </section>
     <section class="strip" aria-labelledby="mixer-title">
       <h2 id="mixer-title">Mixer</h2>
       <x-fader label="Crossfader" reset="50"></x-fader>
-      <p class="hint">Master volume and peak meter arrive later.</p>
+      <div class="master">
+        <eq-knob id="master" caption="Master" label="Master volume" min="-60" max="0"></eq-knob>
+        <label>Output peak <meter id="peak" min="-60" max="0" high="-3" optimum="-30" value="-60"></meter> <span id="peak-text">silent</span></label>
+      </div>
     </section>
     <section class="visualiser" aria-labelledby="spectrum-title">
       <h2 id="spectrum-title">Spectrum</h2>
-      <canvas width="640" height="120" role="img" aria-label="Frequency spectrum, silent"></canvas>
+      <spectrum-view><canvas role="img" aria-label="Live frequency spectrum of the mix"></canvas></spectrum-view>
     </section>
   </main>
 
